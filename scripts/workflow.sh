@@ -67,7 +67,7 @@ is_unchecked_in_phase() {
   local key="$1"
   local block
   block="$(phase_body "$key")"
-  if printf '%s\n' "$block" | grep -Eq '^[[:space:]]*- \[ \] .+'; then
+  if grep -Eq '^[[:space:]]*- \[ \] .+' <<<"$block"; then
     return 0
   fi
   return 1
@@ -77,7 +77,7 @@ phase_has_checklist() {
   local key="$1"
   local block
   block="$(phase_body "$key")"
-  if printf '%s\n' "$block" | grep -Eq '^[[:space:]]*- \[[ xX]\] .+'; then
+  if grep -Eq '^[[:space:]]*- \[[ xX]\] .+' <<<"$block"; then
     return 0
   fi
   return 1
@@ -94,7 +94,11 @@ gates_phase_body() {
 
 gate_has_unchecked() {
   local key="$1"
-  gates_phase_body "$key" | grep -Eq '^[[:space:]]*- \[ \] .+'
+  local block
+  # No pipe into grep -q: it exits at the first match, and under pipefail
+  # the writer's broken pipe would make a match read as no match.
+  block="$(gates_phase_body "$key")"
+  grep -Eq '^[[:space:]]*- \[ \] .+' <<<"$block"
 }
 
 contains_line() {
